@@ -17,10 +17,12 @@
       <span class="badge acc">Thời gian: ${p.time_limit} giây</span>
       <span class="badge acc">Bộ nhớ: ${p.memory_limit} MB</span>
       <span class="badge">Mã bài: ${esc(p.code || p.id)}</span>
-      <span class="badge">Nhập/xuất: bàn phím/màn hình</span></div>`;
+      <span class="badge">Nhập/xuất: bàn phím/màn hình</span>
+      ${p.source === "upload" ? `<span class="badge pur" title="Bài được tạo tự động từ file đề">Đề tải lên${p.verified && p.verified.mode === "offline" ? " · chấm trên test ví dụ" : ""}</span>` : ""}</div>`;
     el.innerHTML = `<div class="prob-head"><h1>${esc(opts.prefix || "")}${esc(p.title)}</h1>
         ${opts.noTimer ? "" : '<span class="badge warn" id="ptime" title="Thời gian bạn đã ở trang bài này">⏱ 00:00</span>'}</div>
       ${lim}<div class="md">${H.md(p.statement)}</div>
+      ${opts.noSolution ? "" : '<div id="analysis-host"></div>'}
       ${opts.noSolution ? "" : `<details class="card" style="margin-top:24px" id="sol-box"><summary style="cursor:pointer"><b>Xem lời giải</b> <span class="small muted">(hãy tự làm ít nhất 20–30 phút trước khi mở)</span></summary><div id="sol-body" class="md"><span class="spinner"></span></div></details>`}`;
     H.wireCopy(el);
     const ins = Array.from(el.querySelectorAll('[data-sample="input"] pre')).map((x) => x.textContent);
@@ -30,6 +32,11 @@
         this.removeEventListener("toggle", once);
         try {
           const s = await H.api("/api/solution/" + p.id);
+          if (!s.code) {
+            $("#sol-body", el).innerHTML = H.md("Bài tải lên này **chưa có lời giải chuẩn** (được tạo không dùng AI). Dưới đây là **khung code theo dạng bài** đã nhận diện — cần sửa phần đọc dữ liệu và điều kiện cho đúng đề.\n```cpp\n" + (s.skeleton || "") + "\n```\n");
+            H.wireCopy($("#sol-body", el));
+            return;
+          }
           $("#sol-body", el).innerHTML = H.md(
             "### Lời giải chuẩn\n```cpp\n" + s.code + "\n```\n" +
             (s.brute ? "### Lời giải trâu (lấy điểm subtask nhỏ)\nTrong phòng thi, nếu chưa nghĩ ra cách tối ưu thì hãy nộp cách này trước để chắc điểm.\n```cpp\n" + s.brute + "\n```\n" : ""));
@@ -37,7 +44,9 @@
         } catch (e) { $("#sol-body", el).textContent = "Không tải được lời giải: " + e.message; }
       });
     }
-    return ins.map((input, k) => ({ input, output: outs[k] || "" }));
+    const samples = ins.map((input, k) => ({ input, output: outs[k] || "" }));
+    if (!opts.noSolution && window.Analysis) window.Analysis.render($("#analysis-host", el), p, samples);
+    return samples;
   }
 
   /** Bộ đếm thời gian làm từng bài (chỉ đếm khi trang đang mở) */

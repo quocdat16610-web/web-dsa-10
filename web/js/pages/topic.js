@@ -11,7 +11,7 @@
   const ready = topics.filter((t) => t.status === "ready");
   const topic = topics.find((t) => t.id === id);
   const pick = $("#topic-pick");
-  pick.innerHTML = topics.map((t) => `<option value="${t.id}" ${t.status !== "ready" ? "disabled" : ""}>${t.status !== "ready" ? "(sắp có) " : ""}N${t.day} · ${esc(t.title)}</option>`).join("");
+  pick.innerHTML = topics.map((t) => `<option value="${t.id}" ${t.status !== "ready" ? "disabled" : ""}>${t.status !== "ready" ? "(sắp có) " : ""}${t.day > 3 ? "Mở rộng" : "N" + t.day} · ${esc(t.title)}</option>`).join("");
   pick.value = id;
   pick.onchange = () => (location.href = "topic.html?id=" + pick.value);
   if (!topic || topic.status !== "ready") {
@@ -19,7 +19,7 @@
     return;
   }
   document.title = topic.title + " — Ôn thi HSG";
-  $("#day-badge").textContent = "Ngày " + topic.day;
+  $("#day-badge").textContent = topic.day > 3 ? "Kiến thức mở rộng" : "Ngày " + topic.day;
 
   const src = await H.getText(`/content/topics/${id}.md`);
   const box = $("#content");
@@ -52,6 +52,10 @@
   const byId = Object.fromEntries(probs.map((p) => [p.id, p]));
   const stars = (d) => "★".repeat(d) + "☆".repeat(Math.max(0, 4 - d));
   box.querySelectorAll('[data-slot="PROBLEMS"]').forEach((slot) => {
+    if (!topic.problems.length) {
+      slot.innerHTML = `<div class="card empty small">Chủ đề này chưa có bài tập riêng. <a href="upload.html">Tải một đề thi (PDF/ảnh) lên</a> để website tự tạo bài, test, lời giải từng bước và mô phỏng.</div>`;
+      return;
+    }
     slot.innerHTML = `<p class="muted">Các bài được xếp từ dễ đến khó. Mỗi bài có subtask: hãy lấy điểm subtask nhỏ bằng cách làm trâu trước, rồi mới tối ưu.</p><div class="prob-list">` +
       topic.problems.map((pid, k) => {
         const p = byId[pid] || { title: pid, subtasks: [] };

@@ -1,6 +1,6 @@
 # Website ôn thi HSG Tin học 10 — Hướng dẫn cài đặt & sử dụng
 
-**Nội dung:** 12 chủ đề (lộ trình 3 ngày), 40 bài tập (mỗi bài ≥ 70 test tự sinh, có subtask), 1 đề thi thử 180 phút gồm 4 bài, mô phỏng tương tác cho từng chủ đề, editor kiểu Code::Blocks có trợ lý gạch chân lỗi và gợi ý tối ưu, đồng hồ bấm giờ.
+**Nội dung:** 12 chủ đề (lộ trình 3 ngày) + 5 chủ đề mở rộng (Nhận diện dạng bài, Stack/queue & ngăn xếp đơn điệu, DSU, Dijkstra, Fenwick), **tạo contest tự động từ file PDF/ảnh đề thi**, 40 bài tập (mỗi bài ≥ 70 test tự sinh, có subtask), 1 đề thi thử 180 phút gồm 4 bài, mô phỏng tương tác cho từng chủ đề, editor kiểu Code::Blocks có trợ lý gạch chân lỗi và gợi ý tối ưu, đồng hồ bấm giờ.
 
 ## 1. Cần có gì trên máy?
 
@@ -10,6 +10,12 @@
 | **g++** (MinGW) | biên dịch code C++ của bạn | `g++ --version` |
 
 Không cần cài thêm thư viện nào (không cần `pip install`), không cần mạng Internet.
+
+**Tùy chọn — dùng AI để đọc & giải đề tải lên:** cần mạng Internet, một API key của Anthropic (lấy tại console.anthropic.com) và thư viện:
+```
+pip install anthropic
+```
+Không cài thì chức năng "Tạo đề" vẫn chạy ở chế độ không AI (xem mục 3b).
 
 ### Cài Python (nếu chưa có)
 1. Vào https://www.python.org/downloads/ → tải bản mới nhất cho Windows.
@@ -42,6 +48,37 @@ Góc trên bên phải có chấm **xanh "Bộ chấm sẵn sàng"** là mọi t
    - Lần **đầu tiên** nộp một bài sẽ mất thêm 10–40 giây để sinh test, các lần sau sẽ nhanh.
 4. **Đồng hồ** ở góc dưới phải: bấm giờ hoặc hẹn giờ (15'–180'). Đồng hồ vẫn chạy khi chuyển trang.
 5. **Thi thử**: đếm ngược, không xem được lời giải, lấy điểm cao nhất mỗi bài. Có thể *tự tạo đề luyện* từ các bài chưa làm.
+
+### 3b. Tạo contest từ file PDF / ảnh đề thi (menu "＋ Tạo đề")
+
+1. **Chọn file**: kéo thả PDF hoặc ảnh chụp đề (nhiều ảnh = nhiều trang, sắp xếp được thứ tự; cũng dán được ảnh bằng Ctrl+V), hoặc dán nội dung đề dạng chữ.
+2. **Đọc đề** → website tách từng bài thành **bản nháp**: tên bài, đề (Markdown), ví dụ input/output, subtask, giới hạn thời gian/bộ nhớ. Hãy kiểm tra và sửa chỗ đọc sai, nhất là **ví dụ**.
+3. **Tạo contest** → mỗi bài được tạo trong `problems/up<mã>_<số>/`, contest hiện ở trang **Thi thử** (mục "Đề bạn tải lên") và trang **Bài tập**.
+
+| | Có AI (Claude) | Không AI |
+|---|---|---|
+| Đọc đề | đọc trực tiếp PDF, cả **PDF scan / ảnh chụp** | lấy chữ từ PDF có lớp chữ (bộ đọc có sẵn, hiểu tiếng Việt); ảnh cần cài **tesseract** |
+| Lời giải | lời giải chuẩn chia **[BƯỚC n]** + lời giải trâu | **khung code theo dạng bài** đã nhận diện |
+| Test | bộ sinh test → 40–80 test có đáp án, chia subtask | chỉ chấm trên **test ví dụ** của đề |
+| Kiểm tra | tự biên dịch, chạy ví dụ, **đối chiếu lời giải trâu**; sai thì nhờ AI sửa (tối đa 2 lần) | — |
+| Phân tích | dấu hiệu nhận biết (trích từ đề), thuật toán + lý do, 3 gợi ý, lỗi hay gặp, gợi ý code | phân tích theo từ khóa + giới hạn n |
+
+- Cài AI: vào trang **Tạo đề** → *Thiết lập* → dán API key → *Lưu*. Key chỉ lưu trên máy bạn (file `config.local.json`, không đưa lên git). Có thể đặt biến môi trường `ANTHROPIC_API_KEY` thay vì nhập key. Model mặc định `claude-opus-5-5`; nếu model chính từ chối yêu cầu, server tự chuyển sang model dự phòng.
+- Khi dùng AI, file đề được gửi tới Anthropic để xử lý và **có tính phí** theo lượng dùng (mỗi bài khoảng 1–4 phút).
+- Bộ sinh test do AI viết chỉ được chạy sau khi qua kiểm tra an toàn (chỉ cho import `random`, `math`… và `genlib`; cấm đọc/ghi file, cấm gọi lệnh hệ thống), trong một tiến trình riêng có giới hạn thời gian.
+- Xóa contest tải lên: trang **Thi thử** → nút *Xóa* (xóa luôn các bài của nó).
+
+### 3c. Phân tích & gợi ý, mô phỏng lời giải (dưới đề mỗi bài)
+
+Mọi bài (cả 40 bài có sẵn) có khung **Phân tích & gợi ý** với các tab:
+- **🔎 Dấu hiệu nhận biết**: câu trích nguyên văn trong đề "tố cáo" thuật toán, và giới hạn n → độ phức tạp cần đạt.
+- **🧠 Thuật toán & lý do**: vì sao chọn cách này, độ phức tạp, các hướng khác và vì sao không dùng.
+- **💡 Gợi ý từng cấp** (mở dần từng gợi ý) + **lỗi hay gặp**.
+- **🧩 Gợi ý code**: đoạn code ý chính.
+- **▶ Mô phỏng lời giải**: chạy **lời giải chuẩn** trên ví dụ (hoặc input bạn nhập) và phát lại từng dòng: đang ở **bước giải** nào, biến/mảng nào vừa đổi, output tới lúc đó. Nút *Bước giải sau/trước* nhảy giữa các [BƯỚC].
+- **📚 Kiến thức liên quan**: link tới chủ đề lý thuyết.
+
+Khung này không hiện trong chế độ Thi thử.
 
 ### Phím tắt trong editor
 | Phím | Tác dụng |
@@ -77,10 +114,15 @@ hsg-dsa/
 ├── analyzer.py           trợ lý code: tìm lỗi hay gặp, gợi ý tối ưu
 ├── debugger.py           gỡ lỗi: chèn ghi vết vào code, chạy và ghi lại từng bước
 ├── steps.py              hướng dẫn từng bước (đọc mốc [BƯỚC n] trong sol.cpp)
+├── knowledge.py          kho dấu hiệu nhận biết → thuật toán, đọc giới hạn n, khung code theo dạng bài
+├── extract.py            lấy chữ từ PDF (bộ đọc có sẵn) / ảnh (tesseract) khi không dùng AI
+├── ai_gen.py             gọi Claude: đọc đề, giải bài, sửa lời giải (cần pip install anthropic)
+├── importer.py           tạo contest từ file đề: bản nháp, tạo bài, tự kiểm tra lời giải, sinh test
 ├── HUONG_DAN.md          file này
 ├── content/
 │   ├── roadmap.json      lộ trình 3 ngày theo giờ
 │   ├── exams.json        danh sách đề thi thử
+│   ├── contests_imported.json  các contest bạn tạo từ file đề
 │   └── topics/           index.json + bài giảng từng chủ đề (.md)
 ├── problems/
 │   ├── genlib.py         hàm dùng chung cho bộ sinh test
@@ -91,7 +133,8 @@ hsg-dsa/
 │       ├── brute.cpp     lời giải trâu (lấy subtask nhỏ)
 │       ├── wrong_*.cpp   các lời giải SAI cố ý — để kiểm chứng test bắt được lỗi
 │       ├── gen.py        bộ sinh test (có SEED, gán test vào subtask, kiểm tra giới hạn)
-│       └── tests/        (tự sinh khi chấm lần đầu)
+│       ├── tests/        (tự sinh khi chấm lần đầu)
+│       └── (bài tải lên) analysis.json, hints.json, skeleton.cpp, data/ (test có sẵn)
 ├── tools/selfcheck.py    tự kiểm tra toàn bộ bài
 └── web/                  giao diện (HTML/CSS/JS, chạy offline, không cần thư viện ngoài)
     ├── index.html  topic.html  problems.html  problem.html  exam.html  history.html
@@ -129,3 +172,6 @@ Lệnh này kiểm tra với **mọi bài**:
 | Cổng 8686 bị chiếm | Server tự thử các cổng 8687, 8688…, xem địa chỉ in trong cửa sổ đen |
 | Code chạy đúng trong Code::Blocks nhưng RE ở đây | Thường do mảng lớn khai báo trong `main` hoặc vượt chỉ số. Hãy khai báo mảng toàn cục |
 | Antivirus chặn file .exe trong thư mục `build/` | Thêm thư mục `hsg-dsa` vào danh sách ngoại lệ của antivirus |
+| Tạo đề báo "Chưa cài thư viện AI" | `pip install anthropic`, rồi tắt và mở lại `CHAY_WEB.bat` |
+| Tạo đề không AI báo "PDF không có lớp chữ" / "lỗi phông" | PDF là bản scan hoặc phông đặc biệt: dùng AI, cài tesseract, hoặc dán chữ của đề vào ô văn bản |
+| Mô phỏng lời giải báo "chưa hỗ trợ" | Bộ ghi vết chưa hiểu một cấu trúc trong lời giải; lời giải vẫn chấm bình thường |

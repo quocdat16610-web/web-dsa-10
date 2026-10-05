@@ -17,7 +17,7 @@ def main():
         for d, dirs, files in os.walk(ROOT):
             dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS)
             for f in sorted(files):
-                if f.endswith((".pyc", ".exe")) or f.startswith("sc_log"):
+                if f.endswith((".pyc", ".exe")) or f.startswith("sc_log") or f == "config.local.json":   # không đóng gói API key
                     continue
                 full = os.path.join(d, f)
                 z.write(full, os.path.join("hsg-dsa", os.path.relpath(full, ROOT)))

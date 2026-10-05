@@ -119,9 +119,41 @@ def checks_for(chunk):
     return out[:6]
 
 
+def solution_path(pid):
+    """sol.cpp (lời giải chuẩn) hoặc skeleton.cpp (khung code theo dạng bài, với bài tải lên không có AI)."""
+    d = os.path.join(jc.PROBLEMS_DIR, pid)
+    for name in ("sol.cpp", "skeleton.cpp"):
+        if os.path.isfile(os.path.join(d, name)):
+            return os.path.join(d, name)
+    return None
+
+
 def parse_steps(pid):
-    path = os.path.join(jc.PROBLEMS_DIR, pid, "sol.cpp")
-    lines = jc.read_text(path).split("\n")
+    path = solution_path(pid)
+    if not path:
+        return []
+    return parse_code(jc.read_text(path))
+
+
+def step_ranges(code):
+    """Dòng bắt đầu / kết thúc (đánh số từ 1) của từng bước trong code — dùng cho mô phỏng lời giải."""
+    lines = code.split("\n")
+    out = []
+    for i, ln in enumerate(lines, 1):
+        m = MARK.match(ln)
+        if m:
+            if out:
+                out[-1]["to"] = i - 1
+            out.append({"n": int(m.group(1)), "title": m.group(2).strip(), "from": i, "to": len(lines), "explain": ""})
+            j = i
+            while j < len(lines) and EXPL.match(lines[j]):
+                out[-1]["explain"] += (" " if out[-1]["explain"] else "") + EXPL.match(lines[j]).group(1)
+                j += 1
+    return out
+
+
+def parse_code(text):
+    lines = text.split("\n")
     steps, cur = [], None
     for ln in lines:
         m = MARK.match(ln)

@@ -289,6 +289,7 @@
       ["topic.html?id=complexity", "Chủ đề", "topic"],
       ["problems.html", "Bài tập", "problems"],
       ["exam.html", "Thi thử 180'", "exam"],
+      ["upload.html", "＋ Tạo đề", "upload"],
       ["history.html", "Lịch sử nộp", "history"],
     ];
     const bar = el("header", { class: "topbar" });
@@ -307,9 +308,9 @@
     const dot = $("#server-dot");
     try {
       serverInfo = await api("/api/status");
-      if ((serverInfo.version || 0) < 4) {
+      if ((serverInfo.version || 0) < 5) {
         const main = $("main") || document.body;
-        main.prepend(el("div", { class: "banner" }, "Đang chạy <b>server bản cũ</b> nên một số chức năng mới (gỡ lỗi, gợi ý code, từng bước) sẽ báo lỗi. Hãy <b>đóng cửa sổ đen cũ</b> (hoặc nhấn Ctrl+C trong đó), rồi nhấp đúp <b>CHAY_WEB.bat</b> lại và tải lại trang."));
+        main.prepend(el("div", { class: "banner" }, "Đang chạy <b>server bản cũ</b> nên một số chức năng mới (tạo đề từ PDF/ảnh, phân tích & mô phỏng lời giải) sẽ báo lỗi. Hãy <b>đóng cửa sổ đen cũ</b> (hoặc nhấn Ctrl+C trong đó), rồi nhấp đúp <b>CHAY_WEB.bat</b> lại và tải lại trang."));
       }
       if (dot) {
         dot.className = "server-dot " + (serverInfo.gpp ? "on" : "off");

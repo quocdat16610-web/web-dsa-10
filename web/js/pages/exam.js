@@ -9,9 +9,10 @@
 
   let exams = [], probs = [], topics = [];
   try {
-    [exams, probs, topics] = await Promise.all([H.getJSON("/content/exams.json"), H.api("/api/problems"), H.getJSON("/content/topics/index.json")]);
+    [exams, probs, topics] = await Promise.all([H.api("/api/contests"), H.api("/api/problems"), H.getJSON("/content/topics/index.json")]);
   } catch (e) { return; }
   const byId = Object.fromEntries(probs.map((p) => [p.id, p]));
+  exams = exams.filter((x) => x.status !== "ready" || x.problems.every((pid) => byId[pid]));
 
   const getActive = () => Store.get("exam.active", null);
   const setActive = (a) => Store.set("exam.active", a);
@@ -22,6 +23,15 @@
   }
 
   // ------------------------------------------------------------ màn hình chọn đề
+  function examRow(x) {
+    return `<div class="row" style="padding:8px 0;border-top:1px dashed var(--border)">
+      <b>${esc(x.title)}</b><span class="badge">${x.duration} phút</span>
+      ${x.status === "ready" ? `<span class="badge acc">${x.problems.length} bài</span>${x.imported ? `<span class="badge ${x.source === "ai" ? "pur" : ""}" title="${esc(x.note || "")}">${x.source === "ai" ? "AI" : "không AI"} · ${esc(x.created || "")}</span>` : ""}
+        <span class="grow"></span>${x.imported ? `<a class="btn sm ghost" href="problems.html#${x.id}">Luyện</a><button class="btn sm ghost danger" data-delexam="${x.id}" title="Xóa contest và các bài của nó">Xóa</button>` : ""}<button class="btn primary" data-exam="${x.id}">Bắt đầu thi</button>`
+        : `<span class="badge">sắp có</span><div class="small muted" style="flex-basis:100%">${esc(x.note || "")}</div>`}
+    </div>`;
+  }
+
   function renderLobby() {
     $("#exam-bar").hidden = true;
     const past = Store.get("exam.history", []);
@@ -31,11 +41,11 @@
       <p class="muted">Mô phỏng phòng thi thật: đồng hồ đếm ngược, không xem được lời giải, mỗi bài nộp nhiều lần và lấy điểm cao nhất. Đồng hồ vẫn chạy kể cả khi bạn tải lại trang.</p>
       <div class="card" style="margin-bottom:16px">
         <h2 style="margin:0 0 8px;font-size:18px">Đề chính thức</h2>
-        ${exams.map((x) => `<div class="row" style="padding:8px 0;border-top:1px dashed var(--border)">
-          <b>${esc(x.title)}</b><span class="badge">${x.duration} phút</span>
-          ${x.status === "ready" ? `<span class="badge acc">${x.problems.length} bài</span><span class="grow"></span><button class="btn primary" data-exam="${x.id}">Bắt đầu thi</button>`
-            : `<span class="badge">sắp có</span><div class="small muted" style="flex-basis:100%">${esc(x.note || "")}</div>`}
-        </div>`).join("")}
+        ${exams.filter((x) => !x.imported).map(examRow).join("")}
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="row"><h2 style="margin:0;font-size:18px">Đề bạn tải lên</h2><span class="grow"></span><a class="btn sm" href="upload.html">＋ Tạo đề từ PDF/ảnh</a></div>
+        ${exams.filter((x) => x.imported).map(examRow).join("") || '<div class="empty small">Chưa có. Tải file PDF hoặc ảnh đề thi lên để tự tạo contest.</div>'}
       </div>
       <div class="card" style="margin-bottom:16px">
         <h2 style="margin:0 0 8px;font-size:18px">Tự tạo đề luyện</h2>
@@ -54,6 +64,12 @@
     main.querySelectorAll("[data-exam]").forEach((b) => (b.onclick = () => {
       const x = exams.find((e) => e.id === b.dataset.exam);
       if (confirm(`Bắt đầu "${x.title}" — ${x.duration} phút? Đồng hồ sẽ chạy ngay.`)) start(x.title, x.problems, x.duration);
+    }));
+    main.querySelectorAll("[data-delexam]").forEach((b) => (b.onclick = async () => {
+      const x = exams.find((e) => e.id === b.dataset.delexam);
+      if (!confirm(`Xóa contest "${x.title}" và ${x.problems.length} bài của nó? Không hoàn tác được.`)) return;
+      try { await H.api("/api/contest/delete", { id: x.id }); exams = exams.filter((e) => e.id !== x.id); renderLobby(); H.toast("Đã xóa"); }
+      catch (e) { H.toast("Lỗi: " + e.message); }
     }));
     $("#custom-start").onclick = () => {
       const pids = Array.from(main.querySelectorAll(".pick-list input:checked")).map((i) => i.value);
@@ -154,6 +170,12 @@
     setActive(a);
     renderExam(a);
   });
+  const want = H.qs("exam");
+  if (want && !getActive()) {
+    const x = exams.find((e) => e.id === want && e.status === "ready");
+    history.replaceState(null, "", "exam.html");
+    if (x && confirm(`Bắt đầu "${x.title}" — ${x.duration} phút? Đồng hồ sẽ chạy ngay.`)) start(x.title, x.problems, x.duration);
+  }
   $("#exam-end").onclick = () => { if (confirm("Kết thúc bài thi ngay bây giờ? Bạn sẽ không nộp thêm được nữa.")) finish("user"); };
   render();
 })();

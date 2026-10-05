@@ -26,6 +26,7 @@
       if (steps) return;
       pane.innerHTML = '<div class="empty"><span class="spinner"></span></div>';
       try { steps = await H.api("/api/steps/" + pid); } catch (e) { pane.innerHTML = `<div class="banner">${esc(e.message)}</div>`; return; }
+      if (!steps.length) { pane.innerHTML = '<div class="empty">Bài này chưa có hướng dẫn từng bước.</div>'; return; }
       cur = Math.min(st().cur || 0, steps.length - 1);
       render();
     }
@@ -34,7 +35,8 @@
       const s = st();
       const step = steps[cur];
       const dots = steps.map((_, k) => `<span data-goto="${k}" class="${k === cur ? "cur" : s.done.includes(k) ? "done" : ""}" title="Bước ${k + 1}"></span>`).join("");
-      pane.innerHTML = `
+      const skel = ws.o.problem.verified && ws.o.problem.verified.mode === "offline";
+      pane.innerHTML = (skel ? '<div class="banner" style="background:var(--warn-soft);color:var(--text);border-color:var(--warn)">Bài tải lên không dùng AI: các bước dưới đây là <b>khung giải theo dạng bài đã nhận diện</b>, không phải lời giải hoàn chỉnh. Hãy sửa phần đọc dữ liệu và điều kiện cho đúng đề.</div>' : "") + `
         <div class="small muted" style="margin-bottom:6px">Code cùng từng bước. Tự viết vào editor bên trên, bí thì mở gợi ý theo thứ tự, rồi bấm <b>Kiểm tra bước này</b>.</div>
         <div class="step-dots">${dots}</div>
         <div class="step-card">

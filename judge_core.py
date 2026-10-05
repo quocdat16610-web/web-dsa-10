@@ -225,9 +225,23 @@ def _fingerprint(pid):
     return h.hexdigest()
 
 
+def tests_dir(pid, meta=None):
+    meta = meta or load_problem(pid)
+    sub = "data" if meta.get("tests_mode") == "static" else "tests"
+    return os.path.join(PROBLEMS_DIR, pid, sub)
+
+
 def ensure_tests(pid, log=print):
     """Sinh test (nếu chưa có hoặc gen.py/sol.cpp đã đổi) rồi tạo đáp án bằng lời giải chuẩn.
+    Bài tải lên (tests_mode = static) đã có sẵn test trong thư mục data/.
     Trả về manifest: danh sách test {name, subtask, note, size}."""
+    meta0 = load_problem(pid)
+    if meta0.get("tests_mode") == "static":
+        mpath = os.path.join(tests_dir(pid, meta0), "manifest.json")
+        if not os.path.isfile(mpath):
+            raise RuntimeError("Bài này chưa có bộ test (thư mục data/ bị thiếu).")
+        with open(mpath, encoding="utf-8") as f:
+            return json.load(f)
     with _lock:
         lk = _problem_locks.setdefault(pid, threading.Lock())
     with lk:
@@ -292,7 +306,7 @@ def judge(pid, code, log=print):
                 "subtasks": []}
     man = ensure_tests(pid, log)
     tl = float(meta.get("time_limit", 1.0))
-    tdir = os.path.join(PROBLEMS_DIR, pid, "tests")
+    tdir = tests_dir(pid, meta)
 
     def one(t):
         inp = read_text(os.path.join(tdir, t["name"] + ".in"))

@@ -17,12 +17,21 @@
 (async function () {
   const H = window.HSG;
   H.initPage("problems");
-  let topics, probs;
-  try { [topics, probs] = await Promise.all([H.getJSON("/content/topics/index.json"), H.api("/api/problems")]); }
+  let topics, probs, contests = [];
+  try { [topics, probs, contests] = await Promise.all([H.getJSON("/content/topics/index.json"), H.api("/api/problems"), H.api("/api/contests").catch(() => [])]); }
   catch (e) { document.getElementById("list").innerHTML = ""; return; }
   const byId = Object.fromEntries(probs.map((p) => [p.id, p]));
   const stars = (d) => "★".repeat(d) + "☆".repeat(Math.max(0, 4 - d));
-  document.getElementById("list").innerHTML = topics.map((t) => {
+  const scoreOf = (pid) => {
+    const b = H.Progress.best(pid);
+    return b ? `<span class="score ${b.score === b.max ? "v-AC" : b.score ? "v-TLE" : "v-WA"}">${b.score}/${b.max}</span>` : '<span class="score muted">chưa nộp</span>';
+  };
+  const up = contests.filter((c) => c.imported);
+  const upHTML = `<div class="section-title"><h2>Đề bạn tải lên</h2><a class="small" href="upload.html">＋ Tạo đề từ PDF/ảnh</a></div>` + (up.length ? up.map((c) =>
+    `<div class="card" id="${c.id}" style="margin-bottom:12px"><div class="row" style="margin-bottom:10px"><b>${H.esc(c.title)}</b><span class="badge ${c.source === "ai" ? "pur" : ""}">${c.source === "ai" ? "AI" : "không AI"}</span><span class="small muted">${H.esc(c.created || "")}</span><span class="grow"></span><a class="btn sm" href="exam.html?exam=${c.id}">Thi ${c.duration}'</a></div>
+      <div class="prob-list">${c.problems.filter((pid) => byId[pid]).map((pid, k) => `<a class="prob-item" href="problem.html?id=${pid}"><b>${String.fromCharCode(65 + k)}.</b><span>${H.esc(byId[pid].title)}</span><span class="small" style="color:var(--warn)">${stars(byId[pid].difficulty || 1)}</span><span class="small muted">${byId[pid].subtasks.length} subtask</span>${scoreOf(pid)}</a>`).join("")}</div></div>`).join("")
+    : '<div class="card empty small" style="margin-bottom:12px">Chưa có. Tải file PDF hoặc ảnh đề thi lên để website tự tạo đề, test, lời giải từng bước và mô phỏng.</div>');
+  document.getElementById("list").innerHTML = upHTML + '<div class="section-title"><h2>Theo chủ đề</h2></div>' + topics.map((t) => {
     if (t.status !== "ready") return `<div class="card" style="margin-bottom:12px;opacity:.6"><b>Ngày ${t.day} · ${H.esc(t.title)}</b> <span class="badge">sắp có</span></div>`;
     return `<div class="card" style="margin-bottom:12px"><div class="row" style="margin-bottom:10px"><b>Ngày ${t.day} · <a href="topic.html?id=${t.id}">${H.esc(t.title)}</a></b><span class="grow"></span><span class="small muted">${H.Progress.topicPercent(t)}%</span></div>
       <div class="prob-list">${t.problems.map((pid, k) => {
@@ -30,8 +39,9 @@
         const b = H.Progress.best(pid);
         const sc = b ? `<span class="score ${b.score === b.max ? "v-AC" : b.score ? "v-TLE" : "v-WA"}">${b.score}/${b.max}</span>` : '<span class="score muted">chưa nộp</span>';
         return `<a class="prob-item" href="problem.html?id=${pid}"><b>${k + 1}.</b><span>${H.esc(p.title)}</span><span class="small" style="color:var(--warn)">${stars(p.difficulty || 1)}</span><span class="small muted">${p.subtasks.length} subtask</span>${sc}</a>`;
-      }).join("")}</div></div>`;
+      }).join("") || '<div class="small muted">Chủ đề kiến thức mở rộng — chưa có bài tập riêng. Hãy tải đề lên để luyện thêm.</div>'}</div></div>`;
   }).join("");
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
 })();
 </script>
 </body>

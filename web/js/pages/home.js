@@ -52,11 +52,11 @@
     let sumPct = 0, readCnt = 0;
     $("#topics").innerHTML = topics.map((t) => {
       const pct = Progress.topicPercent(t);
-      sumPct += pct;
+      if (t.day <= 3) sumPct += pct;          // tiến độ chung chỉ tính các chủ đề của lộ trình 3 ngày
       if (Progress.isRead(t.id)) readCnt++;
       const ready = t.status === "ready";
       return `<a class="card topic-card ${ready ? "" : "soon"}" href="${ready ? "topic.html?id=" + t.id : "#"}">
-        <div class="row"><span class="badge">Ngày ${t.day}</span>${ready ? `<span class="badge acc">${t.problems.length} bài</span>` : '<span class="badge">sắp có</span>'}<span class="grow"></span><b class="small">${pct}%</b></div>
+        <div class="row"><span class="badge">${t.day > 3 ? "Mở rộng" : "Ngày " + t.day}</span>${ready ? (t.problems.length ? `<span class="badge acc">${t.problems.length} bài</span>` : '<span class="badge pur">lý thuyết + mô phỏng</span>') : '<span class="badge">sắp có</span>'}<span class="grow"></span><b class="small">${pct}%</b></div>
         <h3>${esc(t.title)}</h3>
         <div class="small muted">${esc(t.short)}</div>
         <div class="progress ok" style="margin-top:10px"><span style="width:${pct}%"></span></div>
@@ -66,7 +66,7 @@
     // ---- tổng quan
     const p = Progress.all();
     const ac = Object.values(p.best).filter((b) => b.score === b.max).length;
-    const overall = Math.round(sumPct / topics.length);
+    const overall = Math.round(sumPct / Math.max(1, topics.filter((t) => t.day <= 3).length));
     $("#overall-pct").textContent = overall + "%";
     $("#overall-bar").style.width = overall + "%";
     $("#st-ac").textContent = ac;

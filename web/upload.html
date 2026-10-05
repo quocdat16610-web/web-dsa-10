@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo đề từ PDF/ảnh</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap narrow" id="main">
+  <h1 style="margin-top:0">Tạo contest từ file đề</h1>
+  <p class="muted">Tải lên file <b>PDF</b> hoặc <b>ảnh chụp</b> đề thi (nhiều ảnh = nhiều trang). Website sẽ tự tách từng bài, tạo đề, bộ test, lời giải
+    <b>từng bước</b>, <b>mô phỏng lời giải</b>, <b>dấu hiệu nhận biết</b>, gợi ý thuật toán + lý do, và gom thành một contest để thi thử.</p>
+
+  <section class="card" id="ai-card" style="margin-bottom:16px"><div class="empty"><span class="spinner"></span></div></section>
+
+  <section class="card" id="step1">
+    <h2 style="margin:0 0 10px;font-size:18px">Bước 1. Chọn file đề</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,application/pdf,image/*" multiple hidden>
+      <div class="drop-in"><div style="font-size:30px">📄</div><b>Kéo thả file vào đây</b> hoặc bấm để chọn<div class="small muted">PDF, PNG, JPG, WEBP · tối đa 30 MB · chọn được nhiều ảnh (theo thứ tự trang)</div></div>
+    </label>
+    <div id="file-list" class="file-list"></div>
+    <details style="margin-top:12px"><summary class="small" style="cursor:pointer">Hoặc dán nội dung đề dạng văn bản</summary>
+      <textarea id="text" rows="8" style="width:100%;margin-top:8px" placeholder="Bài 1. TÊN BÀI&#10;Cho dãy ...&#10;Dữ liệu vào: ...&#10;Kết quả: ...&#10;Ví dụ&#10;Input&#10;...&#10;Output&#10;..."></textarea></details>
+    <div class="row" style="margin-top:14px">
+      <span>Cách đọc đề:</span>
+      <select id="mode"><option value="auto">Tự chọn (có AI thì dùng AI)</option><option value="ai">Dùng AI (Claude)</option><option value="offline">Không dùng AI</option></select>
+      <span class="grow"></span>
+      <button class="btn primary" id="go-extract">Đọc đề ▶</button>
+    </div>
+  </section>
+
+  <section class="card" id="progress" hidden style="margin-top:16px"></section>
+  <section id="step2" hidden style="margin-top:16px"></section>
+  <section class="card" id="done" hidden style="margin-top:16px"></section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/pages/upload.js"></script>
+</body>
+</html>

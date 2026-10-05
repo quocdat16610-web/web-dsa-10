@@ -338,8 +338,24 @@ def rule_specific(ctx, hint, out):
 
 # ------------------------------------------------------------ hàm chính
 
+def get_hint(pid):
+    """Gợi ý của bài: hints_data.py (bài có sẵn) hoặc problems/<mã>/hints.json (bài tải lên, do AI soạn)."""
+    if pid in HINTS:
+        return HINTS[pid]
+    if pid and all(c.isalnum() or c in "_-" for c in pid):
+        path = os.path.join(ROOT, "problems", pid, "hints.json")
+        if os.path.isfile(path):
+            import json
+            try:
+                with open(path, encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                return {}
+    return {}
+
+
 def analyze(pid, code, verdict=None, score=None, max_score=None):
-    hint = HINTS.get(pid, {})
+    hint = get_hint(pid)
     flags = hint.get("flags", {})
     ctx = Ctx(code)
     lps = loops(ctx)

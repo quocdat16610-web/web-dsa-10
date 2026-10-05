@@ -10,5 +10,10 @@
   {"id": "bitmask", "day": 2, "title": "Bitmask", "short": "Duyệt mọi tập con, QHĐ trạng thái tập (phân công, người du lịch).", "status": "ready", "problems": ["bm_01", "bm_02", "bm_03"]},
   {"id": "string", "day": 3, "title": "Xâu ký tự", "short": "Đếm tần suất, xâu đối xứng, cửa sổ trượt trên xâu.", "status": "ready", "problems": ["st_01", "st_02", "st_03"]},
   {"id": "graph", "day": 3, "title": "BFS/DFS & loang", "short": "Đếm vùng, đường đi ngắn nhất trên lưới, thành phần liên thông.", "status": "ready", "problems": ["gp_01", "gp_02", "gp_03"]},
-  {"id": "strategy", "day": 3, "title": "Chiến thuật lấy điểm subtask", "short": "Quản lý 180 phút, viết trâu, đối chiếu tự động.", "status": "ready", "problems": ["pf_02", "bs_03", "dp_05"]}
+  {"id": "strategy", "day": 3, "title": "Chiến thuật lấy điểm subtask", "short": "Quản lý 180 phút, viết trâu, đối chiếu tự động.", "status": "ready", "problems": ["pf_02", "bs_03", "dp_05"]},
+  {"id": "recognize", "day": 3, "title": "Nhận diện dạng bài (dấu hiệu → thuật toán)", "short": "Bảng tra dấu hiệu trong đề, đọc giới hạn n, công cụ dán đề để phân tích.", "status": "ready", "problems": []},
+  {"id": "stackqueue", "day": 4, "title": "Stack, queue & ngăn xếp đơn điệu", "short": "Mở rộng: dãy ngoặc, phần tử lớn hơn gần nhất O(n), deque cửa sổ trượt.", "status": "ready", "problems": []},
+  {"id": "dsu", "day": 4, "title": "DSU (Union-Find)", "short": "Mở rộng: gộp nhóm & hỏi liên thông gần O(1), Kruskal.", "status": "ready", "problems": []},
+  {"id": "dijkstra", "day": 4, "title": "Đường đi ngắn nhất có trọng số (Dijkstra)", "short": "Mở rộng: priority_queue, nới lỏng cạnh, vì sao BFS không đủ.", "status": "ready", "problems": []},
+  {"id": "fenwick", "day": 4, "title": "Cây Fenwick (BIT)", "short": "Mở rộng: vừa cập nhật vừa hỏi tổng O(log n), đếm nghịch thế.", "status": "ready", "problems": []}
 ]

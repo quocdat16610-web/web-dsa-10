@@ -12,18 +12,51 @@ import threading
 import traceback
 import webbrowser
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, parse_qs
 
 import analyzer
+import ai_gen
 import debugger
+import importer
 import judge_core as jc
+import knowledge
 import steps
 
 ROOT = jc.ROOT
 WEB = os.path.join(ROOT, "web")
 CONTENT = os.path.join(ROOT, "content")
 PORT = int(os.environ.get("PORT", "8686"))
-VERSION = 4          # tăng mỗi khi thêm API; web dùng để phát hiện server cũ còn chạy
+VERSION = 5          # tăng mỗi khi thêm API; web dùng để phát hiện server cũ còn chạy
+MAX_BODY = 60 * 1024 * 1024     # tải file đề tối đa ~40 MB (sau khi mã hóa base64)
+
+
+def simulate(pid, inp):
+    """Mô phỏng LỜI GIẢI CHUẨN chạy trên một input: ghi lại từng bước (dùng bộ gỡ lỗi) + vị trí các [BƯỚC n]."""
+    import hashlib
+    jc.load_problem(pid)
+    path = os.path.join(jc.PROBLEMS_DIR, pid, "sol.cpp")
+    if not os.path.isfile(path):
+        return {"status": "NOSOL", "error": "Bài này chưa có lời giải chuẩn để mô phỏng. Hãy dùng tab Gỡ lỗi để mô phỏng code của chính bạn."}
+    code = jc.read_text(path)
+    key = hashlib.sha1((code + "\0" + inp).encode("utf-8")).hexdigest()[:16]
+    cache = os.path.join(jc.BUILD_DIR, f"sim_{pid}_{key}.json")
+    if os.path.isfile(cache):
+        with open(cache, encoding="utf-8") as f:
+            return json.load(f)
+    res = debugger.debug_run(code, inp)
+    res["code"] = code
+    res["steps"] = steps.step_ranges(code)
+    if res.get("status") in ("OK", "RE", "TLE"):
+        os.makedirs(jc.BUILD_DIR, exist_ok=True)
+        with open(cache, "w", encoding="utf-8") as f:
+            json.dump(res, f, ensure_ascii=False)
+    return res
+
+
+def all_contests():
+    with open(os.path.join(CONTENT, "exams.json"), encoding="utf-8") as f:
+        base = json.load(f)
+    return importer.list_contests_imported() + base
 
 
 def stop_old_server(port):
@@ -106,13 +139,35 @@ class Handler(BaseHTTPRequestHandler):
                 pid = path.split("/")[-1]
                 jc.load_problem(pid)
                 return self.send_json(steps.parse_steps(pid))
+            if path == "/api/knowledge":
+                return self.send_json(knowledge.public_data())
+            if path.startswith("/api/analysis/"):
+                return self.send_json(importer.analysis_for(path.split("/")[-1]))
+            if path == "/api/contests":
+                return self.send_json(all_contests())
+            if path == "/api/ai/status":
+                return self.send_json(ai_gen.status())
+            if path.startswith("/api/import/job/"):
+                return self.send_json(importer.get_job(path.split("/")[-1]))
+            if path.startswith("/api/simulate/"):
+                pid = path.split("/")[-1]
+                p = jc.load_problem(pid)
+                k = int((parse_qs(urlparse(self.path).query).get("k") or ["0"])[0])
+                ins = [m.group(1) for m in __import__("re").finditer(r"```input\n([\s\S]*?)```", p["statement"])]
+                if not ins:
+                    return self.send_json({"status": "ERR", "error": "Đề không có ví dụ để mô phỏng."})
+                return self.send_json(simulate(pid, ins[min(k, len(ins) - 1)]))
             if path.startswith("/api/solution/"):
                 pid = path.split("/")[-1]
                 jc.load_problem(pid)  # kiểm tra mã bài hợp lệ
                 d = os.path.join(jc.PROBLEMS_DIR, pid)
                 brute = os.path.join(d, "brute.cpp")
+                sol = os.path.join(d, "sol.cpp")
+                if not os.path.isfile(sol):
+                    sk = os.path.join(d, "skeleton.cpp")
+                    return self.send_json({"code": "", "skeleton": jc.read_text(sk) if os.path.isfile(sk) else "", "brute": ""})
                 return self.send_json({
-                    "code": jc.read_text(os.path.join(d, "sol.cpp")),
+                    "code": jc.read_text(sol),
                     "brute": "\n".join(l for l in jc.read_text(brute).splitlines()
                                        if "KY_VONG" not in l) if os.path.isfile(brute) else "",
                 })
@@ -134,6 +189,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             n = int(self.headers.get("Content-Length", "0"))
+            if n > MAX_BODY:
+                return self.send_json({"error": "Dữ liệu gửi lên quá lớn (tối đa khoảng 40 MB)."}, 413)
             body = json.loads(self.rfile.read(n).decode("utf-8") or "{}")
             if path == "/api/judge":
                 print(f"  -> Chấm bài {body.get('id')}")
@@ -156,6 +213,26 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/analyze":
                 return self.send_json(analyzer.analyze(body.get("id", ""), body.get("code", ""),
                                                        body.get("verdict"), body.get("score"), body.get("max_score")))
+            if path == "/api/simulate":
+                inp = body.get("input", "")
+                if len(inp) > 5000:
+                    return self.send_json({"status": "ERR", "error": "Input quá lớn để mô phỏng (tối đa 5.000 ký tự)."})
+                return self.send_json(simulate(body.get("id", ""), inp))
+            if path == "/api/detect":
+                return self.send_json(knowledge.analyze_text(body.get("text", "")))
+            if path == "/api/ai/config":
+                return self.send_json(ai_gen.save_config(body.get("api_key"), body.get("model")))
+            if path == "/api/import/extract":
+                import base64
+                files = [{"name": f.get("name", "file"), "type": f.get("type", ""), "bytes": base64.b64decode(f.get("data", ""))}
+                         for f in body.get("files", [])]
+                jid = importer.start_job("extract", importer.extract_draft, files, body.get("text", ""), body.get("mode", "auto"))
+                return self.send_json({"job": jid})
+            if path == "/api/import/build":
+                jid = importer.start_job("build", importer.build_contest, body.get("draft") or {}, body.get("mode", "auto"))
+                return self.send_json({"job": jid})
+            if path == "/api/contest/delete":
+                return self.send_json(importer.delete_contest(body.get("id", "")))
             if path == "/api/run":
                 return self.send_json(jc.run_custom(body.get("code", ""), body.get("input", "")))
             return self.send_json({"error": "Không có API này"}, 404)
