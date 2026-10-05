@@ -1,0 +1,5 @@
+build/
+problems/*/tests/
+__pycache__/
+*.pyc
+config.local.json
