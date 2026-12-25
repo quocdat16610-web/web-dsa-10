@@ -291,6 +291,7 @@
       ["exam.html", "Thi thử 180'", "exam"],
       ["upload.html", "＋ Tạo đề", "upload"],
       ["history.html", "Lịch sử nộp", "history"],
+      ["focus.html", "🎯 Tập trung", "focus"],
     ];
     const bar = el("header", { class: "topbar" });
     bar.innerHTML = `<div class="topbar-in">
