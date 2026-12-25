@@ -80,6 +80,18 @@ Mọi bài (cả 40 bài có sẵn) có khung **Phân tích & gợi ý** với c
 
 Khung này không hiện trong chế độ Thi thử.
 
+### 3d. Trang "🎯 Tập trung" — Pomodoro & quay video học
+
+- **Pomodoro**: 25' tập trung → 5' nghỉ, cứ 4 phiên thì nghỉ dài 15' (đổi được trong ⚙ Cài đặt). Phím **Space** bắt đầu/tạm dừng, **Z** chế độ Zen (toàn màn hình, chỉ còn đồng hồ), **D** ghi lại 1 lần xao nhãng.
+- **Hôm nay học gì?**: ghi 1–3 việc cụ thể, bấm để chọn việc đang học; mỗi phiên xong được cộng 🍅. Mở các trang Bài tập/Chủ đề bằng link trên trang này (mở tab mới) để đồng hồ và video không bị dừng.
+- **Thống kê**: số phút hôm nay so với mục tiêu, chuỗi ngày học liên tiếp, biểu đồ 7 ngày. **Bãi đỗ suy nghĩ**: chợt nhớ việc khác thì ghi lại rồi học tiếp.
+- **🎥 Quay video học** (camera, màn hình, hoặc màn hình + camera ở góc):
+  - **x1**: quay bình thường, có thể thu tiếng.
+  - **Timelapse x10 / x30 / x60 / x100 / x200 / x300**: cứ mỗi (tốc độ ÷ 30) giây chụp 1 khung, khi bấm *Dừng & lưu* thì ghép thành video 30 khung/giây. Ví dụ **x100: học 1 giờ → video 36 giây** (chụp 1 khung mỗi 3,3 giây). Việc ghép mất đúng bằng độ dài video, hãy giữ tab mở.
+  - Có thể ghi giờ, đồng hồ Pomodoro và việc đang học lên video; tick *Tự quay khi bắt đầu phiên tập trung* để quay/dừng theo Pomodoro.
+  - Video chỉ nằm trên máy bạn (không gửi đi đâu). Bấm **⬇ Tải về** để lưu file `.webm` (mở bằng Chrome, Edge, VLC) trước khi đóng trang. Nếu lỡ đóng trang khi đang quay timelapse, lần sau mở lại sẽ có nút ghép tiếp các khung đã chụp.
+  - Trình duyệt sẽ hỏi quyền dùng camera/màn hình lần đầu — bấm *Cho phép*.
+
 ### Phím tắt trong editor
 | Phím | Tác dụng |
 |---|---|
